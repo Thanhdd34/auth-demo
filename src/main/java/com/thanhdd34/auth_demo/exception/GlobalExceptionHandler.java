@@ -1,6 +1,7 @@
 package com.thanhdd34.auth_demo.exception;
 
 import com.thanhdd34.auth_demo.dto.reponse.ErrorResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
-
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -66,6 +67,9 @@ public class GlobalExceptionHandler {
     // bắt lỗi không mong muốn
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> hanldGenericException(Exception ex){
+
+        log.error(">>> UNEXPECTED ERROR: ", ex);
+
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
                 ErrorResponse.builder()
                         .status(HttpStatus.INTERNAL_SERVER_ERROR.value())

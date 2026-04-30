@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard-body">
+<nav class="navbar">
+    <div class="logo">🔐 Auth Demo</div>
+    <div class="user-info">
+        <span id="navUsername">Đang tải...</span>
+        <button class="btn btn-danger" style="width:auto; padding: 8px 20px; margin:0"
+                onclick="logout()">Đăng xuất</button>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="welcome-card">
+        <h1>Xin chào, <span id="welcomeName">...</span>! 👋</h1>
+        <p>Bạn đã đăng nhập thành công vào hệ thống Auth Demo.</p>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-item">
+            <div class="label">User ID</div>
+            <div class="value" id="userId">—</div>
+        </div>
+        <div class="info-item">
+            <div class="label">Username</div>
+            <div class="value" id="username">—</div>
+        </div>
+        <div class="info-item">
+            <div class="label">Email</div>
+            <div class="value" id="email">—</div>
+        </div>
+        <div class="info-item">
+            <div class="label">Role</div>
+            <div class="value">
+                <span class="badge" id="role">—</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+    // Kiểm tra token khi vào dashboard
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+        location.href = '/login.html';
+    }
+
+    // Load thông tin user
+    async function loadUserInfo() {
+        const data = await authFetch('/api/users/me');
+        if (!data) return;
+
+        document.getElementById('welcomeName').textContent = data.username;
+        document.getElementById('navUsername').textContent = data.username;
+        document.getElementById('userId').textContent = '#' + data.id;
+        document.getElementById('username').textContent = data.username;
+        document.getElementById('email').textContent = data.email;
+        document.getElementById('role').textContent = data.role;
+    }
+
+    async function logout() {
+        const refreshToken = localStorage.getItem('refresh_token');
+        try {
+            await fetch('/api/auth/logout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ refresh_token: refreshToken })
+            });
+        } finally {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            location.href = '/login.html';
+        }
+    }
+
+    loadUserInfo();
+</script>
+</body>
+</html>s

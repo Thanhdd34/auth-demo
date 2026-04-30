@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="card">
+  <h2>🚀 Đăng ký</h2>
+  <p class="subtitle">Tạo tài khoản mới</p>
+
+  <div class="alert alert-error" id="errorAlert"></div>
+  <div class="alert alert-success" id="successAlert"></div>
+
+  <div class="form-group">
+    <label>Username</label>
+    <input type="text" id="username" placeholder="Nhập username (3-50 ký tự)" />
+  </div>
+
+  <div class="form-group">
+    <label>Email</label>
+    <input type="email" id="email" placeholder="Nhập email" />
+  </div>
+
+  <div class="form-group">
+    <label>Mật khẩu</label>
+    <input type="password" id="password" placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)" />
+  </div>
+
+  <button class="btn btn-primary" onclick="register()">Đăng ký</button>
+  <button class="btn btn-secondary" onclick="location.href='/login.html'">
+    Đã có tài khoản? Đăng nhập
+  </button>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+  async function register() {
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+
+    if (!username || !email || !password) {
+      showError('Vui lòng nhập đầy đủ thông tin');
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, email, password })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        // Hiển thị lỗi validation chi tiết
+        if (data.errors) {
+          const messages = Object.values(data.errors).join(', ');
+          showError(messages);
+        } else {
+          showError(data.message || 'Đăng ký thất bại');
+        }
+        return;
+      }
+
+      showSuccess('Đăng ký thành công! Đang chuyển hướng...');
+      setTimeout(() => location.href = '/login.html', 1500);
+
+    } catch (err) {
+      showError('Lỗi kết nối server');
+    }
+  }
+
+  document.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') register();
+  });
+</script>
+</body>
+</html>
